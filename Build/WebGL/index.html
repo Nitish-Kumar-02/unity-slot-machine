@@ -4,21 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jackpot Slot Machine — Unity Assignment by Nitish Kumar</title>
-<meta name="description" content="Playable WebGL build of a Unity 3-reel slot machine: crypto RNG, staggered reel animation, payouts and bonus free spins.">
+<meta name="description" content="Playable WebGL build of a Unity 3-reel slot machine: crypto RNG, staggered reel animation with anticipation, progressive jackpot, free spins, autoplay and turbo.">
 <link rel="icon" href="assets/symbol-seven.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div id="coin-layer" aria-hidden="true"></div>
+<div class="loading" id="loading" role="status"><div class="loading-card">
+<div class="spinner" aria-hidden="true"></div><p id="loading-text">Loading slot machine…</p>
+</div></div>
 
 <header>
   <h1>🎰 Jackpot Slot Machine</h1>
   <p class="subtitle">Unity Game Developer Intern assignment · by Nitish Kumar · three of a kind wins</p>
+  <div class="jackpot-meter" aria-label="Progressive jackpot pool">
+    <span>🏆 PROGRESSIVE JACKPOT</span><strong id="jackpot-pool">500</strong>
+    <small>Three Sevens pays 50× bet + the whole pool · 2% of paid bets feed it</small>
+  </div>
 </header>
 
 <main>
   <section class="machine-wrap" aria-label="Slot machine">
     <div class="machine" id="machine">
+      <div class="win-line" id="win-line" hidden aria-hidden="true"></div>
       <img class="frame" src="assets/slot-machine-frame.png" alt="Jackpot slot machine frame">
       <div class="reel-window" style="left:27.8%"><div class="reel-strip" id="reel-0"></div></div>
       <div class="reel-window" style="left:43.9%"><div class="reel-strip" id="reel-1"></div></div>
@@ -26,6 +35,10 @@
       <button class="lever" id="lever" aria-label="Pull lever to spin" title="Pull the lever!"></button>
     </div>
     <p class="message" id="message" aria-live="polite">Place your bet and press SPIN. Three of a kind wins!</p>
+    <div class="recovery" id="recovery" hidden>
+      <button id="recovery-bet">Lower bet to what I can afford</button>
+      <button id="recovery-topup">Top up 1,000 credits</button>
+    </div>
   </section>
 
   <aside class="panel">
@@ -40,28 +53,32 @@
       <button id="bet-minus" aria-label="Decrease bet">−</button>
       <span>BET</span>
       <button id="bet-plus" aria-label="Increase bet">+</button>
+      <button id="max-bet" class="max-bet">MAX BET</button>
     </div>
 
     <button class="spin" id="spin">SPIN</button>
 
     <div class="row">
-      <button id="paytable-btn">Paytable</button>
+      <button id="autoplay" aria-pressed="false">▶ Autoplay</button>
+      <button id="turbo" aria-pressed="false">⚡ Turbo</button>
+    </div>
+    <div class="row">
+      <button id="help-btn">How to play</button>
       <button id="sound-btn" aria-pressed="true">🔊 Sound</button>
       <button id="reset">Reset</button>
     </div>
 
-    <div class="paytable" id="paytable" hidden>
-      <h2>Paytable — three of a kind</h2>
-      <table>
-        <tr><td><img src="assets/symbol-cherry.png" alt="Cherry"> Cherry ×3</td><td>5× bet</td></tr>
-        <tr><td><img src="assets/symbol-bar.png" alt="BAR"> BAR ×3</td><td>10× bet</td></tr>
-        <tr><td><img src="assets/symbol-bell.png" alt="Bell"> Bell ×3</td><td>20× bet + 5 free spins</td></tr>
-        <tr><td><img src="assets/symbol-seven.png" alt="Seven"> Seven ×3</td><td>50× bet + 5 free spins 🏆</td></tr>
-      </table>
-      <p class="fine">Reel weights per reel: Cherry 5 · BAR 4 · Bell 3 · Seven 2 (14 stops).
-      Results are drawn with a cryptographically secure RNG <em>before</em> the reels move,
-      so animation can never change the outcome. Theoretical RTP ≈ 80% (≈86% including free spins).</p>
-    </div>
+    <section class="session" aria-label="Session statistics">
+      <h2>Session stats</h2>
+      <dl>
+        <div><dt>Spins</dt><dd id="stat-spins">0</dd></div>
+        <div><dt>Wins</dt><dd id="stat-wins">0</dd></div>
+        <div><dt>Biggest win</dt><dd id="stat-biggest">0</dd></div>
+        <div><dt>Observed RTP</dt><dd id="stat-rtp">—</dd></div>
+      </dl>
+      <h3>Achievements</h3>
+      <ul class="achievements" id="achievements"></ul>
+    </section>
 
     <div class="history">
       <h2>Recent spins</h2>
@@ -69,6 +86,32 @@
     </div>
   </aside>
 </main>
+
+<div class="popup-backdrop" id="help" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button class="modal-close" id="help-close" aria-label="Close how to play">✕</button>
+    <h2 id="help-title">How to play &amp; paytable</h2>
+    <ol>
+      <li>Choose a bet (10 / 25 / 50 / 100) or press <strong>MAX BET</strong>.</li>
+      <li>Press <strong>SPIN</strong>, pull the lever, or hit <kbd>Space</kbd>.</li>
+      <li>You win only when <strong>all three reels show the same symbol</strong>.</li>
+      <li>Bell / Seven three-of-a-kind also awards <strong>5 free spins</strong> (retriggerable).</li>
+      <li>Three Sevens wins the <strong>progressive jackpot pool</strong> on top of 50× bet.</li>
+    </ol>
+    <table>
+      <tr><td><img src="assets/symbol-cherry.png" alt="Cherry"> Cherry ×3</td><td>5× bet</td></tr>
+      <tr><td><img src="assets/symbol-bar.png" alt="BAR"> BAR ×3</td><td>10× bet</td></tr>
+      <tr><td><img src="assets/symbol-bell.png" alt="Bell"> Bell ×3</td><td>20× bet + 5 free spins</td></tr>
+      <tr><td><img src="assets/symbol-seven.png" alt="Seven"> Seven ×3</td><td>50× bet + jackpot pool + 5 free spins 🏆</td></tr>
+    </table>
+    <p class="fine">Reel weights per reel: Cherry 5 · BAR 4 · Bell 3 · Seven 2 (14 stops).
+    Results are drawn with a cryptographically secure RNG <em>before</em> the reels move,
+    so animation can never change the outcome. Theoretical RTP ≈ 80.4% base,
+    ≈ 85.8% including free spins, ≈ 87.8% including the progressive pool.
+    Autoplay runs 10 spins and stops on insufficient balance; Turbo only
+    shortens animation. Press <kbd>Esc</kbd> to close.</p>
+  </div>
+</div>
 
 <div class="popup-backdrop" id="popup" hidden>
   <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-headline">
@@ -79,10 +122,11 @@
 </div>
 
 <footer>
-  <p>Controls: <kbd>Space</kbd> spin · <kbd>↑</kbd>/<kbd>↓</kbd> bet · click the lever.
+  <p>Controls: <kbd>Space</kbd> spin · <kbd>↑</kbd>/<kbd>↓</kbd> bet · <kbd>A</kbd> autoplay · <kbd>T</kbd> turbo · click the lever.
   Full Unity project source is in this repository (<code>Assets/Scripts</code>).</p>
 </footer>
 
+<script src="slot-logic.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
