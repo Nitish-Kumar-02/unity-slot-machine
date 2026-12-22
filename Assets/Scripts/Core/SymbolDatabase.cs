@@ -10,7 +10,7 @@ namespace SlotMachine.Core
     ///   Cherry 5, BAR 4, Bell 3, Seven 2.
     /// Three-of-a-kind payouts: Cherry 5x, BAR 10x, Bell 20x (+5 free spins),
     /// Seven 50x (+5 free spins, jackpot).
-    /// Theoretical return-to-player is ~80% before free spins (~82% with them),
+    /// Theoretical return-to-player is ~80% before free spins (~86% with them),
     /// which is in the normal range for a casual slot game. See README.
     /// </summary>
     [CreateAssetMenu(menuName = "Slot Machine/Symbol Database", fileName = "SymbolDatabase")]

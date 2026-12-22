@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackpot Slot Machine — Unity Assignment by Nitish Kumar</title>
+<meta name="description" content="Playable WebGL build of a Unity 3-reel slot machine: crypto RNG, staggered reel animation, payouts and bonus free spins.">
+<link rel="icon" href="assets/symbol-seven.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<header>
+  <h1>🎰 Jackpot Slot Machine</h1>
+  <p class="subtitle">Unity Game Developer Intern assignment · by Nitish Kumar · three of a kind wins</p>
+</header>
+
+<main>
+  <section class="machine-wrap" aria-label="Slot machine">
+    <div class="machine" id="machine">
+      <img class="frame" src="assets/slot-machine-frame.png" alt="Jackpot slot machine frame">
+      <div class="reel-window" style="left:27.8%"><div class="reel-strip" id="reel-0"></div></div>
+      <div class="reel-window" style="left:43.9%"><div class="reel-strip" id="reel-1"></div></div>
+      <div class="reel-window" style="left:59.9%"><div class="reel-strip" id="reel-2"></div></div>
+      <button class="lever" id="lever" aria-label="Pull lever to spin" title="Pull the lever!"></button>
+    </div>
+    <p class="message" id="message" aria-live="polite">Place your bet and press SPIN. Three of a kind wins!</p>
+  </section>
+
+  <aside class="panel">
+    <div class="stats">
+      <div class="stat"><span>Balance</span><strong id="balance">1000</strong></div>
+      <div class="stat"><span>Bet</span><strong id="bet">10</strong></div>
+      <div class="stat"><span>Win</span><strong id="win">0</strong></div>
+    </div>
+    <div class="free-spins" id="free-spins" hidden>🎁 FREE SPINS: <strong id="free-spins-count">0</strong></div>
+
+    <div class="bet-controls">
+      <button id="bet-minus" aria-label="Decrease bet">−</button>
+      <span>BET</span>
+      <button id="bet-plus" aria-label="Increase bet">+</button>
+    </div>
+
+    <button class="spin" id="spin">SPIN</button>
+
+    <div class="row">
+      <button id="paytable-btn">Paytable</button>
+      <button id="sound-btn" aria-pressed="true">🔊 Sound</button>
+      <button id="reset">Reset</button>
+    </div>
+
+    <div class="paytable" id="paytable" hidden>
+      <h2>Paytable — three of a kind</h2>
+      <table>
+        <tr><td><img src="assets/symbol-cherry.png" alt="Cherry"> Cherry ×3</td><td>5× bet</td></tr>
+        <tr><td><img src="assets/symbol-bar.png" alt="BAR"> BAR ×3</td><td>10× bet</td></tr>
+        <tr><td><img src="assets/symbol-bell.png" alt="Bell"> Bell ×3</td><td>20× bet + 5 free spins</td></tr>
+        <tr><td><img src="assets/symbol-seven.png" alt="Seven"> Seven ×3</td><td>50× bet + 5 free spins 🏆</td></tr>
+      </table>
+      <p class="fine">Reel weights per reel: Cherry 5 · BAR 4 · Bell 3 · Seven 2 (14 stops).
+      Results are drawn with a cryptographically secure RNG <em>before</em> the reels move,
+      so animation can never change the outcome. Theoretical RTP ≈ 80% (≈86% including free spins).</p>
+    </div>
+
+    <div class="history">
+      <h2>Recent spins</h2>
+      <ul id="history"></ul>
+    </div>
+  </aside>
+</main>
+
+<div class="popup-backdrop" id="popup" hidden>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-headline">
+    <h2 id="popup-headline">YOU WIN!</h2>
+    <p id="popup-detail"></p>
+    <button id="popup-close">COLLECT</button>
+  </div>
+</div>
+
+<footer>
+  <p>Controls: <kbd>Space</kbd> spin · <kbd>↑</kbd>/<kbd>↓</kbd> bet · click the lever.
+  Full Unity project source is in this repository (<code>Assets/Scripts</code>).</p>
+</footer>
+
+<script src="game.js"></script>
+</body>
+</html>
