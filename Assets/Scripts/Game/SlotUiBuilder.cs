@@ -72,6 +72,8 @@ namespace SlotMachine.Game
             uiObject.transform.SetParent(root, false);
             UIController ui = uiObject.GetComponent<UIController>();
 
+            ui.JackpotText = CreateText(root, "Jackpot", "", 44, Gold,
+                new Vector2(-180, 395), new Vector2(1000, 90), FontStyle.Bold);
             ui.BalanceText = CreateStatPanel(root, "Balance", new Vector2(560, 330));
             ui.BetText = CreateStatPanel(root, "Bet", new Vector2(560, 190));
             ui.WinText = CreateStatPanel(root, "Win", new Vector2(560, 50));
@@ -83,9 +85,14 @@ namespace SlotMachine.Game
             CreateText(root, "BetLabel", "BET", 32, Color.white,
                 new Vector2(560, -150), new Vector2(160, 60), FontStyle.Bold);
 
-            ui.SpinButton = CreateButton(root, "SpinButton", "SPIN", new Vector2(560, -290), new Vector2(380, 120), 54);
-            ui.PaytableButton = CreateButton(root, "PaytableButton", "PAYTABLE", new Vector2(430, -410), new Vector2(220, 70), 30);
-            ui.ResetButton = CreateButton(root, "ResetButton", "RESET", new Vector2(690, -410), new Vector2(220, 70), 30);
+            ui.MaxBetButton = CreateButton(root, "MaxBetButton", "MAX BET", new Vector2(560, -225), new Vector2(380, 64), 32);
+            ui.SpinButton = CreateButton(root, "SpinButton", "SPIN", new Vector2(560, -325), new Vector2(380, 110), 54);
+            ui.AutoplayButton = CreateButton(root, "AutoplayButton", "AUTOPLAY", new Vector2(430, -420), new Vector2(220, 64), 28);
+            ui.TurboButton = CreateButton(root, "TurboButton", "TURBO", new Vector2(690, -420), new Vector2(220, 64), 28);
+            ui.PaytableButton = CreateButton(root, "PaytableButton", "PAYTABLE", new Vector2(430, -495), new Vector2(220, 60), 28);
+            ui.ResetButton = CreateButton(root, "ResetButton", "RESET", new Vector2(690, -495), new Vector2(220, 60), 28);
+            ui.StatsText = CreateText(root, "SessionStats", "", 26, Color.white,
+                new Vector2(-560, -430), new Vector2(460, 110), FontStyle.Normal);
 
             ui.MessageText = CreateText(root, "Message", "", 36, Color.white,
                 new Vector2(-180, -430), new Vector2(1100, 90), FontStyle.Normal);
@@ -170,6 +177,7 @@ namespace SlotMachine.Game
                 if (symbol.FreeSpinsAwarded > 0) lines += $" + {symbol.FreeSpinsAwarded} free spins";
                 lines += "\n";
             }
+            lines += "\nSeven x3 also wins the\nprogressive jackpot pool\n(2% of paid bets feed it).";
             lines += "\nResults are drawn by a\ncryptographically secure RNG\nbefore the reels spin.";
 
             CreateText(panelObject.transform, "PaytableText", lines, 34, Color.white,

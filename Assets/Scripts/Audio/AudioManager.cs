@@ -33,6 +33,28 @@ namespace SlotMachine.Audio
         public void PlayReelStop() => _source.PlayOneShot(_reelStop, 0.8f);
         public void PlayError() => _source.PlayOneShot(_error, 0.7f);
 
+        /// <summary>Rising tension cue while the third reel anticipates.</summary>
+        public void PlayAnticipation() => StartCoroutine(AnticipationRise());
+
+        private IEnumerator AnticipationRise()
+        {
+            foreach (float frequency in new[] { 660f, 880f, 1175f })
+            {
+                _source.PlayOneShot(MakeTone(frequency, 0.22f), 0.55f);
+                yield return new WaitForSeconds(0.17f);
+            }
+        }
+
+        /// <summary>Near-miss descending cue (first two matched, third missed).</summary>
+        public void PlayNearMiss() => StartCoroutine(NearMissFall());
+
+        private IEnumerator NearMissFall()
+        {
+            _source.PlayOneShot(MakeTone(330f, 0.2f), 0.6f);
+            yield return new WaitForSeconds(0.18f);
+            _source.PlayOneShot(MakeTone(262f, 0.3f), 0.6f);
+        }
+
         /// <summary>Short rising arpeggio; longer for a jackpot.</summary>
         public void PlayWin(bool jackpot) => StartCoroutine(WinArpeggio(jackpot));
 
@@ -44,6 +66,8 @@ namespace SlotMachine.Audio
             foreach (float frequency in notes)
             {
                 _source.PlayOneShot(MakeTone(frequency, 0.22f), 0.7f);
+                // Coin-shimmer harmonic layer on top of the arpeggio.
+                _source.PlayOneShot(MakeTone(frequency * 2f, 0.1f), 0.22f);
                 yield return new WaitForSeconds(0.13f);
             }
         }

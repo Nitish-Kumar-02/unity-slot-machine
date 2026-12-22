@@ -29,6 +29,20 @@ namespace SlotMachine.Game
         private Coroutine _spinRoutine;
 
         public bool IsSpinning { get; private set; }
+        private Image _windowImage;
+        private Color _windowColour;
+
+        /// <summary>Gold glow while this reel is the anticipation reel.</summary>
+        public void SetAnticipation(bool active)
+        {
+            if (_windowImage == null)
+            {
+                _windowImage = GetComponent<Image>();
+                if (_windowImage != null) _windowColour = _windowImage.color;
+            }
+            if (_windowImage != null)
+                _windowImage.color = active ? new Color(1f, 0.85f, 0.3f, 1f) : _windowColour;
+        }
         public SymbolDefinition LandedSymbol { get; private set; }
 
         /// <summary>Called by the bootstrap when the reel is built in code.</summary>
