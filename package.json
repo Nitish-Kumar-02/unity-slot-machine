@@ -1,0 +1,1 @@
+{"description":"Unity 3-reel slot machine assignment with playable WebGL build","name":"unity-slot-machine","private":true,"scripts":{"check":"node --check Build/WebGL/slot-logic.js && node --check Build/WebGL/game.js && npm test","simulate":"node tools/simulate.js","test":"node --test Tests/WebGL/slot-logic.test.js"},"version":"1.1.0"}
