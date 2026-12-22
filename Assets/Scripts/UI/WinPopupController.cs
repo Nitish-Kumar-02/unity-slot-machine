@@ -15,15 +15,17 @@ namespace SlotMachine.UI
         public Button CloseButton;
 
         private Coroutine _routine;
-
-        private void Awake()
-        {
-            if (CloseButton != null) CloseButton.onClick.AddListener(Hide);
-            gameObject.SetActive(false);
-        }
+        private bool _wired;
 
         public void Show(string headline, string detail)
         {
+            // References are assigned by SlotUiBuilder after AddComponent,
+            // so wire the close button lazily on first show.
+            if (!_wired && CloseButton != null)
+            {
+                CloseButton.onClick.AddListener(Hide);
+                _wired = true;
+            }
             if (HeadlineText != null) HeadlineText.text = headline;
             if (DetailText != null) DetailText.text = detail;
             gameObject.SetActive(true);

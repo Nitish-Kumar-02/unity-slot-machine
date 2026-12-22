@@ -29,7 +29,9 @@ namespace SlotMachine.UI
         public event Action BetDecreaseRequested;
         public event Action ResetRequested;
 
-        private void Awake()
+        // Start (not Awake): SlotUiBuilder assigns the references after
+        // AddComponent, so wiring must wait until the first frame.
+        private void Start()
         {
             if (SpinButton != null) SpinButton.onClick.AddListener(() => SpinRequested?.Invoke());
             if (BetPlusButton != null) BetPlusButton.onClick.AddListener(() => BetIncreaseRequested?.Invoke());

@@ -2,7 +2,8 @@
     "name": "SlotMachine.EditModeTests",
     "references": [
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Assembly-CSharp"
     ],
     "includePlatforms": [ "Editor" ],
     "excludePlatforms": [],
