@@ -1,6 +1,7 @@
 using SlotMachine.Core;
 using SlotMachine.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SlotMachine.Game
@@ -34,6 +35,7 @@ namespace SlotMachine.Game
 
         public static BuiltUi Build(Transform parent, SymbolDatabase database, WeightedSymbolPicker picker)
         {
+            EnsureEventSystem(parent);
             Canvas canvas = CreateCanvas(parent);
             Transform root = canvas.transform;
 
@@ -97,6 +99,14 @@ namespace SlotMachine.Game
         // ------------------------------------------------------------------
         // Construction helpers
         // ------------------------------------------------------------------
+
+        private static void EnsureEventSystem(Transform parent)
+        {
+            if (Object.FindObjectOfType<EventSystem>() != null) return;
+            var eventSystem = new GameObject("EventSystem",
+                typeof(EventSystem), typeof(StandaloneInputModule));
+            eventSystem.transform.SetParent(parent, false);
+        }
 
         private static Canvas CreateCanvas(Transform parent)
         {
